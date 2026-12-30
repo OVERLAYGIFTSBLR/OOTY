@@ -14,8 +14,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .3s,color .3s}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .3s,color .3s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input,textarea{font:inherit;color:inherit}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;min-height:42px;padding:8px 14px;font-size:12px;font-weight:750;touch-action:manipulation}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .solid{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}
@@ -34,7 +35,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .card{border-radius:16px;padding:7px;text-align:left;min-width:0}
 .card[aria-pressed="true"]{border:2px solid var(--brand);padding:6px}
 .thumb{display:grid;place-items:center;height:105px;border-radius:11px;background:#f0ece4;overflow:hidden;font-size:36px}
-.thumb img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.thumb img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;-webkit-user-drag:none}
 .card strong{display:block;font-size:12px;line-height:1.35;margin:8px 2px 3px}
 .card small{display:block;color:var(--muted);font-size:11px;margin:0 2px 2px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:30px;line-height:1.7}
@@ -75,7 +76,6 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
  .thumb{height:82px}
 }
 @media(max-width:420px){.brand{font-size:15px}.top-right button{padding:6px 10px}}
-/* Phones: dish picker docked at the bottom, viewer and order button on one screen */
 /* Controls shown over the camera in Android AR (WebXR) */
 .hud{display:none}
 model-viewer:is([ar-status="session-started"],[ar-status="object-placed"]) .hud{display:flex;position:absolute;align-items:center;color:#f4efe6;background:rgba(30,27,23,.9);border:1px solid #454036;pointer-events:auto}
@@ -86,9 +86,7 @@ model-viewer:is([ar-status="session-started"],[ar-status="object-placed"]) .hud-
 .hud-exit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:10px;width:44px;height:44px;padding:0;background:rgba(30,27,23,.9);color:#f4efe6;border-color:#454036;font-size:18px;pointer-events:auto}
 /* Order panel while it is open over the camera */
 model-viewer .drawer.open,model-viewer .overlay{pointer-events:auto}
-model-viewer:is([ar-status="session-started"],[ar-status="object-placed"]) .hud-bottom{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);gap:7px;padding:10px 12px;border-radius:22px}
-/* Order bar: starts at the bottom, up 50px after 1s, back down 12s later */
-model-viewer:is([ar-status="session-started"],[ar-status="object-placed"]) .hud-bottom{transition:transform .3s}
+model-viewer:is([ar-status="session-started"],[ar-status="object-placed"]) .hud-bottom{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);gap:7px;padding:10px 12px;border-radius:22px;transition:transform .3s}
 model-viewer:is([ar-status="session-started"],[ar-status="object-placed"]) .hud-bottom.raised{transform:translateY(-50px)}
 .hud-bottom strong{font-size:20px;margin-right:auto}
 .hud-bottom button{width:38px;padding:0;background:transparent;color:#f4efe6;border-color:#454036;font-size:18px}
@@ -205,29 +203,41 @@ model-viewer:is([ar-status="session-started"],[ar-status="object-placed"]) .hud-
    veg: true / false / null (null = no label)
    allergens: confirm with the kitchen, e.g. "Gluten, Dairy"
    serves / prep: e.g. "Serves 2" / "15 min"
-   Files: 3d-model/<folder>/<folder>.{glb,usdz,png}                  */
+   img: "jpg" or "png" matching the file inside 3d-model/<folder>/
+   Files: 3d-model/<folder>/<folder>.{glb,usdz,jpg|png}                */
 const WHATSAPP = ""; // with country code, e.g. "919876543210"
 const DISHES = [
   // Starters
-  {id:"fried-calamari",cat:"Starters",name:"Fried Calamari",folder:"Fried-Calamari",price:399,veg:false,allergens:"",serves:"",prep:"",desc:"A crispy seafood starter."},
-  {id:"golden-garden-cakes",cat:"Starters",name:"Golden Garden Cakes",folder:"Golden-Garden-Cakes",price:279,veg:null,allergens:"",serves:"",prep:"",desc:"Golden cakes with a garden-fresh touch."},
-  {id:"seasoned-soft-boiled-eggs",cat:"Starters",name:"Seasoned Soft Boiled Eggs",folder:"Seasoned-Soft-Boiled-Eggs",price:199,veg:false,allergens:"",serves:"",prep:"",desc:"Soft boiled eggs with seasoning."},
-  {id:"egg-stuffed-bread-bowls",cat:"Starters",name:"Egg Stuffed Bread Bowls",folder:"Egg-Stuffed-Bread-Bowls",price:249,veg:false,allergens:"",serves:"",prep:"",desc:"Bread bowls filled with egg."},
-  // Main course
-  {id:"cheesy-prawn-bread-bowl",cat:"Main course",name:"Cheesy Prawn Stuffed Bread Bowl",folder:"Cheesy-Prawn-Stuffed-Bread-Bowl",price:499,veg:false,allergens:"",serves:"",prep:"",desc:"A bread bowl filled with cheesy prawns."},
-  {id:"golden-herb-grilled-chicken",cat:"Main course",name:"Golden Herb Grilled Chicken",folder:"Golden-Herb-Grilled-Chicken",price:549,veg:false,allergens:"",serves:"",prep:"",desc:"Grilled chicken with herbs."},
-  {id:"spicy-coastal-prawn-noodles",cat:"Main course",name:"Spicy Coastal Prawn Noodles",folder:"Spicy-Coastal-Prawn-Noodles",price:429,veg:false,allergens:"",serves:"",prep:"",desc:"Spicy noodles with prawns."},
-  {id:"ocean-pearl-delight",cat:"Main course",name:"Ocean Pearl Delight",folder:"Ocean-Pearl-Delight",price:479,veg:null,allergens:"",serves:"",prep:"",desc:"A house speciality."},
+  {id:"butter-poached-blue-lobster",cat:"Starters",name:"Butter Poached Blue Lobster",folder:"Butter-Poached-Blue-Lobster",img:"jpg",price:899,veg:false,allergens:"",serves:"",prep:"",desc:"Delicate blue lobster gently poached in butter."},
+  {id:"grilled-shawarma-wrap-fries-platter",cat:"Starters",name:"Grilled Shawarma Wrap & Fries Platter",folder:"Grilled-Shawarma-Wrap-&-Fries-Platter",img:"jpg",price:599,veg:false,allergens:"",serves:"",prep:"",desc:"Grilled shawarma wrap served with crispy fries."},
+  {id:"pan-seared-salmon",cat:"Starters",name:"Pan Seared Salmon",folder:"Pan-Seared-Salmon",img:"jpg",price:699,veg:false,allergens:"",serves:"",prep:"",desc:"Golden pan-seared salmon fillet."},
+  {id:"sesame-bbq-skewer",cat:"Starters",name:"Sesame BBQ Skewer",folder:"Sesame-BBQ-Skewer",img:"jpg",price:799,veg:false,allergens:"",serves:"",prep:"",desc:"Smoky BBQ skewers glazed and topped with sesame."},
+  {id:"pistachio-bigne",cat:"Starters",name:"Pistachio Sauce Bigné with Ricotta",folder:"Pistachio-Sauce-Bigne-with-Ricotta",img:"png",price:699,veg:null,allergens:"",serves:"",prep:"",desc:"Bigné with ricotta and pistachio sauce."},
+  {id:"pinocchio-tiramisu",cat:"Starters",name:"Pinocchio Tiramisu",folder:"Pinocchio-Tiramisu",img:"png",price:599,veg:null,allergens:"",serves:"",prep:"",desc:"A classic, layered tiramisu."},
+
+  // Main Course
+  {id:"berry-smoothie-fruit-bowl-platter",cat:"Main Course",name:"Berry Smoothie & Fruit Bowl Platter",folder:"Berry-Smoothie-&-Fruit- Bowl-Platter",img:"jpg",price:725,veg:true,allergens:"",serves:"",prep:"",desc:"Refreshing berry smoothie paired with a fresh fruit bowl."},
+  {id:"creamy-garlic-butter-mussels",cat:"Main Course",name:"Creamy Garlic Butter Mussels",folder:"Creamy-Garlic-Butter-Mussels",img:"jpg",price:749,veg:false,allergens:"",serves:"",prep:"",desc:"Fresh mussels tossed in creamy garlic butter sauce."},
+  {id:"double-bacon-egg",cat:"Main Course",name:"Double Bacon Egg",folder:"Double-Bacon-Egg",img:"jpg",price:399,veg:false,allergens:"",serves:"",prep:"",desc:"Hearty double bacon and egg plate."},
+  {id:"sunny-side-up-sausage",cat:"Main Course",name:"Sunny Side Up & Sausage",folder:"Sunny-Side-Up-&-Sausage",img:"jpg",price:599,veg:false,allergens:"",serves:"",prep:"",desc:"Sunny-side-up eggs served with savoury sausages."},
+  {id:"cheesy-prawn-bread-bowl",cat:"Main Course",name:"Cheesy Prawn Stuffed Bread Bowl",folder:"Cheesy-Prawn-Stuffed-Bread-Bowl",img:"png",price:549,veg:false,allergens:"",serves:"",prep:"",desc:"A warm bread bowl filled with cheesy prawns."},
+  {id:"egg-stuffed-bread-bowls",cat:"Main Course",name:"Egg Stuffed Bread Bowls",folder:"Egg-Stuffed-Bread-Bowls",img:"png",price:449,veg:false,allergens:"",serves:"",prep:"",desc:"Bread bowls baked and filled with seasoned egg."},
+
   // Desserts
-  {id:"cheesy-green-lasagne",cat:"Desserts",name:"Cheesy Green Lasagne",folder:"Cheesy-Green-Lasagne",price:449,veg:null,allergens:"",serves:"",prep:"",desc:"A layered, cheesy green lasagne."},
-  {id:"pinocchio-tiramisu",cat:"Desserts",name:"Pinocchio Tiramisu",folder:"Pinocchio-Tiramisu",price:299,veg:null,allergens:"",serves:"",prep:"",desc:"A beautiful tiramisu dessert."},
-  {id:"pistachio-bigne",cat:"Desserts",name:"Pistachio Sauce Bigné with Ricotta",folder:"Pistachio-Sauce-Bigne-with-Ricotta",price:599,veg:null,allergens:"",serves:"",prep:"",desc:"Bigné with ricotta and pistachio sauce."}
+  {id:"lattice-crust-apple-pie",cat:"Desserts",name:"Lattice Crust Apple Pie",folder:"attice-Crust-Apple-Pie",img:"jpg",price:699,veg:null,allergens:"",serves:"",prep:"",desc:"Warm apple pie baked with a golden lattice crust."},
+  {id:"berry-caramel-pancake",cat:"Desserts",name:"Berry & Caramel Pancake",folder:"Berry-&-Caramel-Pancake",img:"jpg",price:599,veg:null,allergens:"",serves:"",prep:"",desc:"Fluffy pancakes topped with berries and caramel drizzle."},
+  {id:"berry-trio-board",cat:"Desserts",name:"Berry Trio Board",folder:"Berry-Trio-Board",img:"jpg",price:699,veg:null,allergens:"",serves:"",prep:"",desc:"A curated dessert board featuring three berry treats."},
+  {id:"fruit-swiss-roll-trio",cat:"Desserts",name:"Fruit Swiss Roll Trio",folder:"Fruit-Swiss-Roll-Trio",img:"jpg",price:449,veg:null,allergens:"",serves:"",prep:"",desc:"A trio of light, fruit-filled Swiss rolls."},
+  {id:"loaded-chocolate-cookie-milkshake",cat:"Desserts",name:"Loaded Chocolate Cookie Milkshake",folder:"Loaded-Chocolate-Cookie-Milkshake",img:"jpg",price:449,veg:null,allergens:"",serves:"",prep:"",desc:"Rich chocolate milkshake loaded with cookies."},
+  {id:"strawberry-cream-waffle",cat:"Desserts",name:"Strawberry & Cream Waffle",folder:"Strawberry-&-Cream-Waffle",img:"jpg",price:499,veg:null,allergens:"",serves:"",prep:"",desc:"Crisp waffle topped with fresh strawberries and cream."},
+  {id:"cheesy-green-lasagne",cat:"Desserts",name:"Cheesy Green Lasagne",folder:"Cheesy-Green-Lasagne",img:"png",price:499,veg:null,allergens:"",serves:"",prep:"",desc:"A layered, cheesy green lasagne."}
 ];
 /* ============================= */
 
 const $ = id => document.getElementById(id);
 const viewer = $("viewer");
 const path = (d,ext) => `3d-model/${d.folder}/${d.folder}.${ext}`;
+const imgPath = d => path(d, d.img || "png");
 const money = v => "₹" + v.toLocaleString("en-IN");
 const priceText = d => d.price > 0 ? money(d.price) : "Price on request";
 const store = {
@@ -259,7 +269,7 @@ function renderGrid(){
   const items = visible();
   $("grid").innerHTML = items.length ? items.map(d => `
     <button class="card" data-id="${d.id}" aria-pressed="${d.id===selected.id}">
-      <span class="thumb"><img src="${path(d,"png")}" alt="" loading="lazy" onerror="this.parentNode.textContent='🍽️'"></span>
+      <span class="thumb"><img src="${imgPath(d)}" alt="" loading="lazy" draggable="false" onerror="this.parentNode.textContent='🍽️'"></span>
       <strong>${d.name}</strong><small>${priceText(d)}${cart[d.id] ? ` · ${cart[d.id]} in order` : ""}</small>
     </button>`).join("") : `<div class="empty">No dishes match. Try another search or category.</div>`;
   const on = $("grid").querySelector('[aria-pressed="true"]');
@@ -276,7 +286,7 @@ function select(d, {scroll=false}={}){
     .filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("");
   if (changed) {
     $("status").hidden = false; $("status").textContent = "Plating your dish…";
-    viewer.poster = path(d,"png"); viewer.src = path(d,"glb");
+    viewer.poster = imgPath(d); viewer.src = path(d,"glb");
     // The part after # adds a title, price and "Add to order" banner in iPhone AR
     const banner = new URLSearchParams({callToAction:"Add to order", checkoutTitle:d.name, checkoutSubtitle:"LiveDish AI", price:priceText(d)}).toString().replace(/\+/g,"%20");
     viewer.setAttribute("ios-src", path(d,"usdz") + "#" + banner); viewer.alt = "3D model of " + d.name;
@@ -428,6 +438,31 @@ async function warmUp(){
   }
 }
 viewer.addEventListener("error", () => { $("status").hidden = false; $("status").textContent = "3D view unavailable for this dish"; });
+
+// Copy, right-click & DevTools deterrent (Android, iPhone & Desktop)
+const blockCopy = e => {
+  if (e.target && e.target.closest && e.target.closest("input,textarea")) return;
+  e.preventDefault();
+  toast("Action Disabled");
+};
+document.addEventListener("contextmenu", blockCopy);
+document.addEventListener("selectstart", blockCopy);
+document.addEventListener("copy", blockCopy);
+document.addEventListener("cut", blockCopy);
+document.addEventListener("dragstart", blockCopy);
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (
+    e.key === "F12" ||
+    (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(k)) ||
+    (e.metaKey && e.altKey && ["i", "j", "c"].includes(k)) ||
+    ((e.ctrlKey || e.metaKey) && ["u", "s", "c", "x", "a"].includes(k))
+  ) {
+    if (e.target && e.target.closest && e.target.closest("input,textarea") && ["c", "x", "a"].includes(k)) return;
+    e.preventDefault();
+    toast("Action Disabled");
+  }
+});
 
 if (table) { $("tableChip").textContent = "Table " + table; $("tableChip").hidden = false; }
 theme(store.get("theme", "dark"));
